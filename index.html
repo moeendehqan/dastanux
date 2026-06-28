@@ -11,22 +11,61 @@
             font-family: 'Vazirmatn', sans-serif;
         }
         .glass-header {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         .solid-header {
-            background: rgba(30, 41, 59, 0.95);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
         .slide {
             transition: opacity 1s ease-in-out;
         }
         .dropdown:hover .dropdown-menu {
             display: block;
+        }
+        /* Mobile Menu Animation */
+        .mobile-menu-enter {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+        @keyframes slideInRight {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .mobile-menu-exit {
+            animation: slideOutRight 0.3s ease-in forwards;
+        }
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+        }
+        .submenu-slide {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .submenu-active .submenu-slide {
+            max-height: 500px;
+        }
+        .rotate-icon {
+            transform: rotate(180deg);
         }
     </style>
     <script>
@@ -45,16 +84,16 @@
 <body class="bg-gray-50 text-gray-800">
 
     <!-- Header with Transparent/Glass Effect -->
-    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 glass-header transition-all duration-300">
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 glass-header transition-all duration-500">
         <nav class="container mx-auto px-6 py-4">
             <div class="flex justify-between items-center">
                 <!-- Logo -->
-                <div class="text-2xl font-bold text-white">
+                <div class="text-2xl font-bold header-logo-text transition-colors duration-500">
                     لوگو برند
                 </div>
 
-                <!-- Navigation Menu -->
-                <ul class="hidden md:flex space-x-8 space-x-reverse text-white">
+                <!-- Desktop Navigation Menu -->
+                <ul class="hidden lg:flex space-x-8 space-x-reverse header-nav-text">
                     <li class="dropdown relative">
                         <a href="#" class="hover:text-primary transition-colors flex items-center gap-2">
                             محصولات
@@ -93,17 +132,190 @@
                 </ul>
 
                 <!-- Header Buttons -->
-                <div class="flex items-center gap-3">
-                    <button class="bg-primary hover:bg-secondary text-white px-5 py-2.5 rounded-lg transition-colors font-medium">
+                <div class="flex items-center gap-3 desktop-buttons">
+                    <button class="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white px-5 py-2.5 rounded-lg transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                         ورود
                     </button>
-                    <button class="border-2 border-white text-white hover:bg-white hover:text-gray-800 px-5 py-2.5 rounded-lg transition-colors font-medium">
+                    <button class="border-2 header-btn-border text-white hover:bg-white hover:text-gray-800 px-5 py-2.5 rounded-lg transition-all duration-300 font-medium">
                         ثبت نام
                     </button>
                 </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg header-mobile-btn transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
             </div>
         </nav>
     </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/50 z-[999] hidden lg:hidden backdrop-blur-sm transition-opacity duration-300"></div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-[1000] shadow-2xl lg:hidden transform -translate-x-full transition-transform duration-300">
+        <div class="flex flex-col h-full">
+            <!-- Mobile Header -->
+            <div class="flex-shrink-0 pt-6 px-6 pb-4 bg-gradient-to-l from-teal-50 to-cyan-50 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-gradient-to-br from-teal-600 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
+                            <span class="text-white text-xl font-bold">ب</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">لوگو برند</h3>
+                            <p class="text-xs text-gray-500">نسخه موبایل</p>
+                        </div>
+                    </div>
+                    <button id="close-mobile-menu" class="p-2 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-500 focus:outline-none transition-all duration-200 shadow-sm hover:shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Items -->
+            <div class="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin scrollbar-thumb-rounded-lg">
+                <div class="space-y-2">
+                    <!-- Menu Item with Submenu -->
+                    <div class="mobile-menu-item">
+                        <button class="mobile-submenu-toggle flex justify-between items-center w-full py-4 px-4 text-base font-medium text-gray-800 bg-gray-50 hover:bg-gradient-to-r hover:from-teal-50 hover:to-cyan-50 rounded-xl transition-all duration-200 border border-transparent hover:border-teal-200 group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                    </svg>
+                                </div>
+                                <span>محصولات</span>
+                            </div>
+                            <svg class="submenu-arrow w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="submenu-slide bg-gray-50 rounded-xl mt-2 overflow-hidden">
+                            <div class="py-2 px-3 space-y-1">
+                                <a href="#" class="flex items-center gap-3 py-3 px-4 text-sm text-gray-700 hover:bg-white hover:text-teal-600 rounded-lg transition-all duration-200 border border-transparent hover:border-teal-100">
+                                    <div class="w-2 h-2 bg-teal-500 rounded-full"></div>
+                                    محصولات دیجیتال
+                                </a>
+                                <!-- Nested Submenu -->
+                                <div class="mobile-menu-item">
+                                    <button class="mobile-submenu-toggle flex justify-between items-center w-full py-3 px-4 text-sm text-gray-700 hover:bg-white hover:text-teal-600 rounded-lg transition-all duration-200 border border-transparent hover:border-teal-100">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                                            لوازم جانبی
+                                        </div>
+                                        <svg class="submenu-arrow w-4 h-4 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </button>
+                                    <div class="submenu-slide bg-white rounded-lg mt-1 overflow-hidden mr-4 border-r-2 border-teal-200">
+                                        <div class="py-2 space-y-1">
+                                            <a href="#" class="flex items-center gap-3 py-2 px-4 text-xs text-gray-600 hover:bg-teal-50 hover:text-teal-600 rounded transition-all">
+                                                کابل و شارژر
+                                            </a>
+                                            <a href="#" class="flex items-center gap-3 py-2 px-4 text-xs text-gray-600 hover:bg-teal-50 hover:text-teal-600 rounded transition-all">
+                                                هدفون و هندزفری
+                                            </a>
+                                            <a href="#" class="flex items-center gap-3 py-2 px-4 text-xs text-gray-600 hover:bg-teal-50 hover:text-teal-600 rounded transition-all">
+                                                پاوربانک
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <a href="#" class="flex items-center gap-3 py-3 px-4 text-sm text-gray-700 hover:bg-white hover:text-teal-600 rounded-lg transition-all duration-200 border border-transparent hover:border-teal-100">
+                                    <div class="w-2 h-2 bg-teal-500 rounded-full"></div>
+                                    لوازم خانگی
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Services -->
+                    <div class="mobile-menu-item">
+                        <button class="mobile-submenu-toggle flex justify-between items-center w-full py-4 px-4 text-base font-medium text-gray-800 bg-gray-50 hover:bg-gradient-to-r hover:from-teal-50 hover:to-cyan-50 rounded-xl transition-all duration-200 border border-transparent hover:border-teal-200 group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <span>خدمات</span>
+                            </div>
+                            <svg class="submenu-arrow w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="submenu-slide bg-gray-50 rounded-xl mt-2 overflow-hidden">
+                            <div class="py-2 px-3 space-y-1">
+                                <a href="#" class="flex items-center gap-3 py-3 px-4 text-sm text-gray-700 hover:bg-white hover:text-teal-600 rounded-lg transition-all duration-200 border border-transparent hover:border-teal-100">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    پشتیبانی فنی
+                                </a>
+                                <a href="#" class="flex items-center gap-3 py-3 px-4 text-sm text-gray-700 hover:bg-white hover:text-teal-600 rounded-lg transition-all duration-200 border border-transparent hover:border-teal-100">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    مشاوره رایگان
+                                </a>
+                                <a href="#" class="flex items-center gap-3 py-3 px-4 text-sm text-gray-700 hover:bg-white hover:text-teal-600 rounded-lg transition-all duration-200 border border-transparent hover:border-teal-100">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    نصب و راه‌اندازی
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simple Links -->
+                    <a href="#" class="flex items-center gap-3 py-4 px-4 text-base font-medium text-gray-800 bg-gray-50 hover:bg-gradient-to-r hover:from-teal-50 hover:to-cyan-50 rounded-xl transition-all duration-200 border border-transparent hover:border-teal-200 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        درباره ما
+                    </a>
+
+                    <a href="#" class="flex items-center gap-3 py-4 px-4 text-base font-medium text-gray-800 bg-gray-50 hover:bg-gradient-to-r hover:from-teal-50 hover:to-cyan-50 rounded-xl transition-all duration-200 border border-transparent hover:border-teal-200 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        تماس با ما
+                    </a>
+
+                    <a href="#" class="flex items-center gap-3 py-4 px-4 text-base font-medium text-gray-800 bg-gray-50 hover:bg-gradient-to-r hover:from-teal-50 hover:to-cyan-50 rounded-xl transition-all duration-200 border border-transparent hover:border-teal-200 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path>
+                            </svg>
+                        </div>
+                        بلاگ
+                    </a>
+                </div>
+            </div>
+
+            <!-- Mobile Footer Buttons -->
+            <div class="flex-shrink-0 p-6 bg-gradient-to-t from-gray-50 to-white border-t border-gray-100">
+                <div class="flex flex-col space-y-3">
+                    <button class="flex items-center justify-center gap-3 bg-gradient-to-r from-teal-600 to-cyan-700 text-white px-6 py-4 rounded-xl hover:shadow-xl transition-all duration-300 text-sm font-bold hover:from-teal-700 hover:to-cyan-800 transform hover:scale-[1.02]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                        </svg>
+                        ورود به حساب
+                    </button>
+                    <button class="flex items-center justify-center gap-3 bg-white text-teal-600 px-6 py-4 rounded-xl border-2 border-teal-600 hover:bg-teal-50 transition-all duration-300 text-sm font-bold transform hover:scale-[1.02]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                        </svg>
+                        ثبت نام رایگان
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Hero Section with Slideshow -->
     <section class="relative h-screen overflow-hidden">
@@ -419,6 +631,119 @@
         heroTitle.style.transition = 'opacity 0.3s ease';
         heroDescription.style.transition = 'opacity 0.3s ease';
         heroCta.style.transition = 'opacity 0.3s ease';
+
+        // Header scroll effect
+        const header = document.getElementById('main-header');
+        const headerLogoText = document.querySelector('.header-logo-text');
+        const headerNavText = document.querySelectorAll('.header-nav-text a');
+        const desktopButtons = document.querySelectorAll('.desktop-buttons button');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.remove('glass-header');
+                header.classList.add('solid-header');
+                
+                // Change text color to dark on scroll
+                headerLogoText.classList.remove('text-white');
+                headerLogoText.classList.add('text-gray-800');
+                
+                headerNavText.forEach(link => {
+                    link.classList.remove('text-white');
+                    link.classList.add('text-gray-700');
+                });
+                
+                desktopButtons.forEach(btn => {
+                    btn.classList.remove('text-white', 'border-white');
+                    btn.classList.add('text-gray-800', 'border-gray-800');
+                });
+                
+                mobileMenuBtn.classList.remove('text-white');
+                mobileMenuBtn.classList.add('text-gray-800');
+            } else {
+                header.classList.remove('solid-header');
+                header.classList.add('glass-header');
+                
+                // Change text color back to white
+                headerLogoText.classList.remove('text-gray-800');
+                headerLogoText.classList.add('text-white');
+                
+                headerNavText.forEach(link => {
+                    link.classList.remove('text-gray-700');
+                    link.classList.add('text-white');
+                });
+                
+                desktopButtons.forEach(btn => {
+                    btn.classList.remove('text-gray-800', 'border-gray-800');
+                    btn.classList.add('text-white', 'border-white');
+                });
+                
+                mobileMenuBtn.classList.remove('text-gray-800');
+                mobileMenuBtn.classList.add('text-white');
+            }
+        });
+
+        // Mobile menu functionality
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMobileMenu = document.getElementById('close-mobile-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const submenuToggles = document.querySelectorAll('.mobile-submenu-toggle');
+
+        function openMobileMenu() {
+            mobileMenu.classList.remove('-translate-x-full');
+            mobileMenu.classList.add('translate-x-0');
+            mobileOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                mobileOverlay.classList.remove('opacity-0');
+                mobileOverlay.classList.add('opacity-100');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenuFn() {
+            mobileMenu.classList.add('-translate-x-full');
+            mobileMenu.classList.remove('translate-x-0');
+            mobileOverlay.classList.remove('opacity-100');
+            mobileOverlay.classList.add('opacity-0');
+            setTimeout(() => {
+                mobileOverlay.classList.add('hidden');
+            }, 300);
+            document.body.style.overflow = '';
+        }
+
+        mobileMenuBtn.addEventListener('click', openMobileMenu);
+        closeMobileMenu.addEventListener('click', closeMobileMenuFn);
+        mobileOverlay.addEventListener('click', closeMobileMenuFn);
+
+        // Submenu toggle functionality
+        submenuToggles.forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const parentItem = this.closest('.mobile-menu-item');
+                const submenuSlide = parentItem.querySelector('.submenu-slide');
+                const arrow = this.querySelector('.submenu-arrow');
+                
+                // Toggle current submenu
+                if (parentItem.classList.contains('submenu-active')) {
+                    parentItem.classList.remove('submenu-active');
+                    arrow.classList.remove('rotate-icon');
+                } else {
+                    // Close other submenus at the same level
+                    const siblingItems = parentItem.parentElement.querySelectorAll(':scope > .mobile-menu-item, :scope > a');
+                    siblingItems.forEach(sibling => {
+                        if (sibling !== parentItem && sibling.classList.contains('submenu-active')) {
+                            sibling.classList.remove('submenu-active');
+                            const siblingArrow = sibling.querySelector('.submenu-arrow');
+                            if (siblingArrow) siblingArrow.classList.remove('rotate-icon');
+                        }
+                    });
+                    
+                    parentItem.classList.add('submenu-active');
+                    arrow.classList.add('rotate-icon');
+                }
+            });
+        });
     </script>
 </body>
 </html>
